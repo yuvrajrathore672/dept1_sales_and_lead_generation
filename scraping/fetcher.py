@@ -16,7 +16,8 @@ def render(url):
         browser = s.chromium.launch()
         try:
             page = browser.new_page()
-            page.goto(url, wait_until="networkidle",timeout=30000)
+            page.goto(url, wait_until="load",timeout=30000)
+            page.wait_for_timeout(3000)
             return page.content(), page.url
         finally:
             browser.close()

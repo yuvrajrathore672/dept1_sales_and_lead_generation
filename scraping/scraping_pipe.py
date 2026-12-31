@@ -3,7 +3,7 @@ from database.db import pool
 from scraping.fetcher import scrape_site
 
 
-limit = 4
+limit = 10
 
 
 def pick_leads():
