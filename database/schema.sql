@@ -34,3 +34,11 @@ CREATE TABLE IF NOT EXISTS followups (
     draft_message TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending_review'
 );
+
+
+CREATE TABLE IF NOT EXISTS scraped(
+    id SERIAL PRIMARY KEY,
+    lead_id INT NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+    url TEXT NOT NULL,
+    content TEXT NOT NULL
+);
