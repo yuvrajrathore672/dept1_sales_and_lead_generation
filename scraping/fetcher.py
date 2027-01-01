@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, Error as PlaywrightError
 from scraping.scrape_contact import find_contacts
 
 
-KEYWORDS = ("about", "service", "contact", "price", "pricing", "membership", "program", "book")
+KEYWORDS = ("about", "service", "contact", "price", "pricing", "membership", "program", "book","testimonial", "review", "dining", "menu", "reservation", "offer", "package", "order")
 
 
 def render(url):
@@ -60,7 +60,7 @@ def clean_text(soup):
     return "\n".join(soup.stripped_strings)
 
 
-def scrape_site(url,max_page=5):
+def scrape_site(url,max_page=8):
     if not url.startswith(("http://", "https://")):
         url  = "https://" + url
 

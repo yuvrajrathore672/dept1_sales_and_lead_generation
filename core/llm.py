@@ -4,11 +4,11 @@ from langchain_groq import ChatGroq
 
 load_dotenv()
 
-def client(temperature = 0.2):
+def client():
     api_key = os.getenv('GROQ_API_KEY')
     if not api_key:
         raise RuntimeError('Groq api key not found')
 
-    return ChatGroq(model="llama-3.3-70b-versatile",temperature=0.2,api_key=api_key)
+    return ChatGroq(model="openai/gpt-oss-120b",temperature=0.2,api_key=api_key)
 
 
