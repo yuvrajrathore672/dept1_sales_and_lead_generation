@@ -78,5 +78,10 @@ def research_lead(lead_id):
 
     find_suggestions(lead_id)
 
-if __name__ == "__main__":
-    research_lead(int(sys.argv[1]))
+
+def pending_research():
+    with pool.connection() as p:
+        rows = p.execute("""SELECT DISTINCT lead_id FROM chunks WHERE lead_id NOT IN (SELECT lead_id FROM research)""").fetchall()
+    
+    return [r["lead_id"] for r in rows]
+

@@ -16,16 +16,6 @@ def has_own_website(url):
     return not any(host == d or host.endswith("." + d) for d in SOCIAL_DOMAINS)
 
 
-def has_own_website(url):
-    url = (url or "").strip().lower()
-    if not url:
-        return False
-    if "://" not in url:
-        url = "https://" + url
-    host = urlparse(url).hostname or ""
-    return not any(host == d or host.endswith("." + d) for d in SOCIAL_DOMAINS)
-
-
 def cal_score(lead):
     score = 0
     if (lead.get("business_type") or "").strip().lower() in TARGET_BUSINESS_TYPE:
