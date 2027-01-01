@@ -1,10 +1,11 @@
 import sys
 from pydantic import BaseModel
 
-from agents.questions import get_questions
+from agents.research.questions import get_questions
 from core.llm import client
 from database.db import pool
 from RAG.retrieval import retrieve
+from agents.research.gaps import find_suggestions
 
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import ChatPromptTemplate
@@ -75,6 +76,7 @@ def research_lead(lead_id):
         for row in rows:
             c.execute("INSERT INTO research (lead_id, summary, source) VALUES (%s, %s, %s)", row)
 
+    find_suggestions(lead_id)
 
 if __name__ == "__main__":
     research_lead(int(sys.argv[1]))
