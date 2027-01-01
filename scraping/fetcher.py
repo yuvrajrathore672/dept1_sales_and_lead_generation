@@ -6,6 +6,7 @@ import time
 import sys 
 
 from playwright.sync_api import sync_playwright, Error as PlaywrightError
+from scraping.scrape_contact import find_contacts
 
 
 KEYWORDS = ("about", "service", "contact", "price", "pricing", "membership", "program", "book")
@@ -56,7 +57,7 @@ def clean_text(soup):
     for tag in soup(['script','style','noscript']):
         tag.decompose()
 
-    return " ".join(soup.get_text(" ").split())
+    return "\n".join(soup.stripped_strings)
 
 
 def scrape_site(url,max_page=5):
@@ -70,7 +71,8 @@ def scrape_site(url,max_page=5):
         return []
 
     links = find_internal_links(soup,homepage_url)
-    pages = [{"url":homepage_url, 'text':clean_text(soup)}]
+    text = clean_text(soup)                                  
+    pages = [{"url": homepage_url,"text": text,"contacts": find_contacts(text, soup)}]
 
     for link in links[:max_page-1]:
         time.sleep(2)
@@ -79,7 +81,8 @@ def scrape_site(url,max_page=5):
         except (requests.RequestException, ValueError, PlaywrightError) as e:
             print("skipped", link, "-", e)
             continue
-        pages.append({"url":final_url,"text":clean_text(page)})
+        text = clean_text(page)                              
+        pages.append({"url": final_url, "text": text,"contacts": find_contacts(text, page)})
 
     return pages
 

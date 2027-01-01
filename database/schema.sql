@@ -42,3 +42,13 @@ CREATE TABLE IF NOT EXISTS scraped(
     url TEXT NOT NULL,
     content TEXT NOT NULL
 );
+
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS chunks(
+    id SERIAL PRIMARY KEY,
+    lead_id INT NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+    url TEXT NOT NULL,
+    content TEXT NOT NULL,
+    embedding VECTOR(384) NOT NULL
+);
