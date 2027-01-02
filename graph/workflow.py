@@ -1,18 +1,22 @@
 from typing import TypedDict
+import uuid
+
+
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.checkpoint.postgres import PostgresSaver
+from langgraph.types import Command, interrupt
 
-from agents.research.report import build_report
+
 from agents.research.researcher import research_lead
 from core.scoring import has_own_website
 from database.db import pool
 from RAG.ingestion import ingest_lead, pending_leads
-from scraping.collector import fetch_business, save_leads
+from scraping.new_collector import fetch_business, save_leads
 from scraping.fetcher import scrape_site
 from scraping.scrape_contact import save_contact
 from scraping.scraping_pipe import save_scrape
 
-from pathlib import Path
 
 LIMIT = 5
 
@@ -25,14 +29,13 @@ class State(TypedDict, total=False):
     scraped: int
     researched: int
     errors: list[str]
-    report_path: str
-    report_text: str
+    review_id: list[int]
 
 
 def select(state, condition):
     with pool.connection() as p:
         return p.execute(
-            f"SELECT * FROM leads WHERE business_type = %s AND city = %s AND {condition}"
+            f"SELECT * FROM leads WHERE business_type = %s AND city = %s AND {condition} "
             "ORDER BY rule_score DESC, id",
             (state["business_type"], state["city"]),).fetchall()
 
@@ -85,9 +88,7 @@ def research(state):
     done, errors = run_each(state, "research", [l["id"] for l in todo], research_lead)
     return {"researched": done, "errors": errors}
 
-def report(state):
-    path = build_report(state["business_type"], state["city"])
-    return {"report_path": str(path), "report_text": Path(path).read_text(encoding="utf-8")}
+
 
 
 
@@ -98,18 +99,33 @@ builder.add_node("collect", collect)
 builder.add_node("scrape", scrape)
 builder.add_node("ingest", ingest)
 builder.add_node("research", research)
-builder.add_node("report", report)
+
 
 builder.add_edge(START, "collect")
 builder.add_edge("collect", "scrape")
 builder.add_edge("scrape", "ingest")
 builder.add_edge("ingest", "research")
-builder.add_edge("research", "report")
-builder.add_edge("report", END)
+builder.add_edge("research", END)
+
 
 
 graph = builder.compile()
 
 
 def run_pipeline(business_type, city, collect=True):
-    return graph.invoke({"business_type": business_type, "city": city,"collect": collect})
+    return graph.invoke({
+        "business_type": business_type.strip().lower(),
+        "city": city.strip(),
+        "collect": collect,
+    })
+
+
+if __name__ == "__main__":
+
+    result = run_pipeline(
+        business_type="restaurant",
+        city="Mumbai",
+        collect=True
+    )
+
+    print(result)

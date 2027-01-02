@@ -73,6 +73,7 @@ def research_lead(lead_id):
 
     with pool.connection() as c, c.transaction():
         c.execute("DELETE FROM research WHERE lead_id = %s", (lead_id,))
+        c.execute("UPDATE leads SET review_status = 'pending' WHERE id = %s", (lead_id,))
         for row in rows:
             c.execute("INSERT INTO research (lead_id, summary, source) VALUES (%s, %s, %s)", row)
 

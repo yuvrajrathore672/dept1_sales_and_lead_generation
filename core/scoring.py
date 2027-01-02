@@ -1,9 +1,9 @@
 from urllib.parse import urlparse
 
-TARGET_BUSINESS_TYPE = {'gym','ecommerce','education','coaching','local_service','restaurant','cafe','dentist','salon'}
+TARGET_BUSINESS_TYPE = {'gyms','ecommerce','education','coaching','local service','restaurant','cafe','dentist','salon','hotel','clinic','institue'}
 
 SOCIAL_DOMAINS = ("instagram.com", "facebook.com", "zomato.com", "swiggy.com",
-                  "justdial.com", "tripadvisor.com", "tripadvisor.in", "magicpin.in")
+                  "justdial.com", "tripadvisor.com", "tripadvisor.in", "magicpin.in","linktr.ee", "practo.com","youtube.com")
 
 
 def has_own_website(url):
